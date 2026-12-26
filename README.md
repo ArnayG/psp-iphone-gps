@@ -28,13 +28,13 @@ project adds what an iPhone needs:
 | | |
 |---|---|
 | Works on hardware | WiFi Check joined an iPhone 18 Pro hotspot and got full positions from the app's first version, in 39 and 44 ms |
-| Not yet run on a PSP | The hotspot plugin. It passes an emulator test against Sony's 6.61 Wi-Fi driver |
-| Not yet confirmed | The current app with a real PSP. It passes its server tests on a Mac and installs on an iPhone 18 Pro |
+| Works on hardware | The hotspot plugin started in GPSemu's setup app, which then reached the iPhone |
+| Not yet confirmed | The current iPhone app with a real PSP. It passes its server tests on a Mac and installs on an iPhone 18 Pro |
 | Not yet confirmed | A game receiving positions through GPSemu and an iPhone |
 | Tested with | One PSP-3000, firmware 6.61, ARK-5 |
 
-There is no download yet. One will follow once the plugin is confirmed on a PSP.
-Until then, build it from source.
+Download WiFi Check, with the plugin inside, from [Releases](../../releases). The
+iPhone app has to be built and signed with your own Apple ID.
 
 ## Every time you play
 
