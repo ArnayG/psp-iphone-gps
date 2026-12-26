@@ -6,9 +6,9 @@ Start with WiFi Check. It tests each link in order, so it shows which one failed
 |---|---|---|
 | failed, 80410D09 | The iPhone refused the PSP | Check that the hotspot fix is ON. Check for WPA-PSK (AES) |
 | failed, 80410106 | Seen once, just before a try that worked. Exact meaning unknown | Open the Personal Hotspot screen on the iPhone and try again |
-| CONNECTED, Pocket Fix did not answer, error 111 | The PSP reached the iPhone, but no app was listening | Open Pocket Fix and tap Share location |
-| CONNECTED, incomplete | The app was open but had no position yet | Wait for Pocket Fix to show a position. Try outdoors |
-| Pocket Fix: WORKING | Everything up to GPSemu works | Look at the game's plugin line |
+| CONNECTED, PSP GPS did not answer, error 111 | The PSP reached the iPhone, but no app was listening | Open PSP GPS and tap Share location |
+| CONNECTED, incomplete | The app was open but had no position yet | Wait for PSP GPS to show a position. Try outdoors |
+| PSP GPS: WORKING | Everything up to GPSemu works | Look at the game's plugin line |
 
 ## The hotspot works in WiFi Check, but not in games
 
@@ -21,8 +21,9 @@ the automatic fix with **Square**. Its last result is in
 Three things caused this with an iPhone:
 
 - **The hotspot fix was missing**, as above.
-- **Older versions of Pocket Fix never answered it.** The setup app waits for a
-  position without asking. Pocket Fix used to reply only when asked. It now sends one
+- **Early versions of the iPhone app, then called Pocket Fix, never answered it.** The
+  setup app waits for a position without asking, and those versions replied only when
+  asked. PSP GPS sends one
   as soon as the PSP connects, like the Android app.
 - **The setup app waits only 5 seconds** to join. Joining an iPhone took about 4.2
   seconds here, so it can fail even when everything is right.
@@ -38,6 +39,11 @@ answers. Seeing Rome means the plugin loaded, but no real position has arrived.
 
 It reads only the **first line** of `ms0:/SEPLUGINS/GPSEMU/wifi.txt`. That line must
 be the PSP's name for the connection, which can differ from the hotspot's name.
+
+## `install.sh` stays at "Installing"
+
+The app is open on the iPhone, and iOS waits for it to close. Close it from the app
+switcher.
 
 ## GPS stops when the iPhone locks
 

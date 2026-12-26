@@ -8,14 +8,20 @@ final class LocationServer {
 
     enum State: Equatable { case stopped, ready, failed(String) }
 
-    /// Both callbacks arrive on the main queue.
+    /// The callbacks arrive on the main queue.
     var onState: ((State) -> Void)?
     var onClients: ((Int) -> Void)?
+    /// A position went out. Called at most twice a second.
+    var onSent: (() -> Void)?
 
-    private let queue = DispatchQueue(label: "PocketFix.server")
+    private let queue = DispatchQueue(label: "PSPGPS.server", qos: .userInitiated)
     private let allows: ((NWEndpoint) -> Bool)?
     private var sameWiFi = false
     private var listener: NWListener?
+    private var wanted = false
+    private var ready = false
+    private var failures = 0
+    private var lastSent = Date.distantPast
     private var clients: [ObjectIdentifier: Client] = [:]
     private var fix: GPSPacket?
 
@@ -63,35 +69,49 @@ final class LocationServer {
         queue.async { self.fix = packet; self.clients.values.forEach(self.greet) }
     }
 
-    func start() {
-        queue.async {
-            guard self.listener == nil else { return }
-            let parameters = NWParameters.tcp
-            parameters.allowLocalEndpointReuse = true
-            (parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options)?.version = .v4
-            do {
-                let listener = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: Self.port)!)
-                listener.stateUpdateHandler = { [weak self] state in
-                    guard let self else { return }
-                    switch state {
-                    case .ready: self.report(.ready)
-                    case .failed(let error):
-                        self.close()
-                        self.report(.failed(error.localizedDescription))
-                    default: break
-                    }
+    func start() { queue.async { self.wanted = true; self.open() } }
+
+    /// Try again at once, for example when the hotspot has just started.
+    func wake() { queue.async { if self.wanted, !self.ready { self.close(); self.open() } } }
+
+    private func open() {
+        guard wanted, listener == nil else { return }
+        let tcp = NWProtocolTCP.Options()
+        tcp.noDelay = true
+        // Notice a PSP that was switched off without saying goodbye.
+        tcp.enableKeepalive = true
+        tcp.keepaliveIdle = 5; tcp.keepaliveInterval = 5; tcp.keepaliveCount = 3
+        let parameters = NWParameters(tls: nil, tcp: tcp)
+        parameters.allowLocalEndpointReuse = true
+        (parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options)?.version = .v4
+        do {
+            let listener = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: Self.port)!)
+            listener.stateUpdateHandler = { [weak self, weak listener] state in
+                guard let self, let listener, listener === self.listener else { return }
+                switch state {
+                case .ready: self.ready = true; self.failures = 0; self.report(.ready)
+                case .failed(let error), .waiting(let error): self.retry(after: error)
+                default: break
                 }
-                listener.newConnectionHandler = { [weak self] in self?.accept($0) }
-                self.listener = listener
-                listener.start(queue: self.queue)
-            } catch { self.report(.failed(error.localizedDescription)) }
-        }
+            }
+            listener.newConnectionHandler = { [weak self] in self?.accept($0) }
+            self.listener = listener
+            listener.start(queue: self.queue)
+        } catch { retry(after: error) }
     }
 
-    func stop() { queue.async { self.close(); self.report(.stopped) } }
+    private func retry(after error: Error) {
+        close()
+        report(.failed(error.localizedDescription))
+        let delay = min(0.25 * pow(2, Double(failures)), 4)
+        failures += 1
+        queue.asyncAfter(deadline: .now() + delay) { [weak self] in self?.open() }
+    }
+
+    func stop() { queue.async { self.wanted = false; self.failures = 0; self.close(); self.report(.stopped) } }
 
     private func close() {
-        listener?.cancel(); listener = nil
+        listener?.cancel(); listener = nil; ready = false
         clients.values.forEach { $0.connection.cancel() }
         clients.removeAll(); reportClients()
     }
@@ -139,6 +159,11 @@ final class LocationServer {
         client.sending = true; client.greeted = true
         // A phone at rest may not produce new fixes. Stamp the reply with the
         // current time so the PSP can tell the link is still alive.
-        client.connection.send(content: fix.encoded(at: Date()), completion: .contentProcessed { [weak client] _ in client?.sending = false })
+        client.connection.send(content: fix.encoded(at: Date()), completion: .contentProcessed { [weak self, weak client] error in
+            client?.sending = false
+            guard let self, error == nil, Date().timeIntervalSince(self.lastSent) > 0.5 else { return }
+            self.lastSent = Date()
+            DispatchQueue.main.async { self.onSent?() }
+        })
     }
 }

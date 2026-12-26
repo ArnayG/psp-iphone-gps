@@ -10,10 +10,15 @@ check(lan.text == "192.168.1.67" && lan.maskText == "255.255.255.0", "address te
 check(LocationServer.isNeighbor(peer("192.168.1.222"), of: lan), "neighbor")
 for ip in ["192.168.2.5", "8.8.8.8", "127.0.0.1"] { check(!LocationServer.isNeighbor(peer(ip), of: lan), "stranger \(ip)") }
 check(!LocationServer.isNeighbor(peer("192.168.1.222"), of: nil), "no Wi-Fi")
+let old = Date(timeIntervalSince1970: 1_000_000_000) // 2001-09-09 01:46:40 UTC
+let cached = GPSPacket(latitude: 48.8584, longitude: 2.2945, measured: old).encoded(at: Date())
+check(cached.count == 244 && cached.prefix(12) == Data([0xD1, 7, 9, 0, 9, 0, 1, 0, 46, 0, 40, 0]), "an earlier fix keeps its own time")
+check([1, 60, 3600].map { GPSPacket.freshness(age: $0) } == [.live, .recent, .stale], "fix age")
 let strict = CommandLine.arguments.contains("strict")
 let wifi = CommandLine.arguments.contains("wifi")
 let server = strict || wifi ? LocationServer() : LocationServer(allows: { _ in true })
 server.onState = { print("state \($0)"); fflush(stdout) }
+server.onSent = { print("sent"); fflush(stdout) }
 server.onClients = { print("clients \($0)"); fflush(stdout) }
 if wifi { server.setSameWiFi(true) }
 server.start()

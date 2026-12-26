@@ -14,6 +14,14 @@ struct GPSPacket {
     var speed = -1.0
     /// Degrees clockwise from north, or negative when unknown.
     var course = -1.0
+    /// When the phone measured this, for a position from before sharing
+    /// started. Nil means it is live, and is stamped as it is sent.
+    var measured: Date?
+
+    enum Freshness: Equatable { case live, recent, stale }
+    /// iOS can hand over an older position first. A recent one is worth sending
+    /// while the GPS starts, as long as it keeps its own time.
+    static func freshness(age: TimeInterval) -> Freshness { age < 10 ? .live : age < 120 ? .recent : .stale }
 
     func encoded(at date: Date) -> Data {
         var out = Data(capacity: Self.size)
@@ -22,7 +30,7 @@ struct GPSPacket {
 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let t = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let t = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: measured ?? date)
         for part in [t.year, t.month, t.day, t.hour, t.minute, t.second] { int16(part ?? 0) }
         out.append(contentsOf: [0, 0, 0, 0]) // Microseconds.
         // iOS reports metres rather than dilution. Five metres is a typical

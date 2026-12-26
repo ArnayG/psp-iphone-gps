@@ -88,9 +88,9 @@ static void restartWifi(void){
  while(!quit&&!sceWlanGetSwitchState())sceKernelDelayThread(50000);
  sceKernelDelayThread(1500000);
 }
-// Ask Pocket Fix for one location, to prove that data crosses the link. Only
+// Ask PSP GPS for one location, to prove that data crosses the link. Only
 // the size of the reply is logged, never the location.
-static void askPocketFix(void){
+static void askPhone(void){
  SceNetApctlInfo info;
  if(sceNetApctlGetInfo(PSP_NET_APCTL_INFO_GATEWAY,&info)<0){note("  no gateway address");return;}
  struct sockaddr_in to;memset(&to,0,sizeof to);
@@ -100,12 +100,12 @@ static void askPocketFix(void){
  sceNetInetSetsockopt(s,SOL_SOCKET,SO_SNDTIMEO,&wait,sizeof wait);
  sceNetInetSetsockopt(s,SOL_SOCKET,SO_RCVTIMEO,&wait,sizeof wait);
  uint start=now();char reply[244];
- print(" Asking Pocket Fix for a location...\n");
- if(sceNetInetConnect(s,(struct sockaddr *)&to,sizeof to)<0)note("  Pocket Fix did not answer, error %d, %u ms. Is it open and started?",sceNetInetGetErrno(),now()-start);
+ print(" Asking PSP GPS for a location...\n");
+ if(sceNetInetConnect(s,(struct sockaddr *)&to,sizeof to)<0)note("  PSP GPS did not answer, error %d, %u ms. Is it open and started?",sceNetInetGetErrno(),now()-start);
  else{
   sceNetInetSend(s,"\n",1,0);
   while(total<244&&(n=sceNetInetRecv(s,reply+total,244-total,0))>0)total+=n;
-  note("  Pocket Fix: %s, %d of 244 bytes in %u ms",total==244?"WORKING":"incomplete",total,now()-start);
+  note("  PSP GPS: %s, %d of 244 bytes in %u ms",total==244?"WORKING":"incomplete",total,now()-start);
  }
  sceNetInetClose(s);
 }
@@ -146,7 +146,7 @@ static int attempt(const char *label,int slot,int mhz){
   }
   if(state==PSP_NET_APCTL_STATE_JOINING)joined=1;
   if(state==PSP_NET_APCTL_STATE_KEY_EXCHANGE)keys=1;
-  if(state==PSP_NET_APCTL_STATE_GOT_IP){note("%s: CONNECTED in %u ms, channel %d, signal %d%%",label,now()-began,channel,strength);askPocketFix();return 1;}
+  if(state==PSP_NET_APCTL_STATE_GOT_IP){note("%s: CONNECTED in %u ms, channel %d, signal %d%%",label,now()-began,channel,strength);askPhone();return 1;}
   if(!state&&(moved||lastError||i>250))break;
  }
  note("%s: failed, %08X, %s",label,lastError,meaning(lastError));

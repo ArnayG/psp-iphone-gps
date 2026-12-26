@@ -13,7 +13,7 @@ the PSP part.
    Apple ID works.
 5. If iOS blocks the app, trust it in **Settings > General > VPN & Device
    Management**.
-6. Open Pocket Fix, tap **Share location with PSP**, and allow location with
+6. Open PSP GPS, tap **Share location with PSP**, and allow location with
    **Precise** on.
 
 The script avoids Xcode's Run button on purpose. Xcode 26.6 has no device support
@@ -57,8 +57,8 @@ GPSemu silently stops loading.
 2. Open WiFi Check. The first time, it asks you to slide the WLAN switch off and on.
 3. Press **Square** to install the automatic hotspot fix. Your old plugin list is
    kept as `PLUGINS.BAK`.
-4. With Pocket Fix open on the iPhone, choose the hotspot and press **X**.
-5. When it says **Pocket Fix: WORKING**, press **X** again. GPSemu now uses that
+4. With PSP GPS open on the iPhone, choose the hotspot and press **X**.
+5. When it says **PSP GPS: WORKING**, press **X** again. GPSemu now uses that
    network.
 
 Quit, and start your game.

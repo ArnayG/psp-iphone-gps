@@ -7,14 +7,14 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		50F100000000000000000006 /* PocketFix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketFix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		50F100000000000000000006 /* PSPGPS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PSPGPS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		50F10000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		50F100000000000000000005 /* PocketFix */ = {
+		50F100000000000000000005 /* PSPGPS */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PocketFix;
+			path = PSPGPS;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -33,7 +33,7 @@
 		50F100000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				50F100000000000000000005 /* PocketFix */,
+				50F100000000000000000005 /* PSPGPS */,
 				50F10000000000000000000E /* Info.plist */,
 				50F100000000000000000003 /* Products */,
 			);
@@ -42,7 +42,7 @@
 		50F100000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				50F100000000000000000006 /* PocketFix.app */,
+				50F100000000000000000006 /* PSPGPS.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -50,9 +50,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		50F100000000000000000004 /* PocketFix */ = {
+		50F100000000000000000004 /* PSPGPS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 50F100000000000000000009 /* Build configuration list for PBXNativeTarget "PocketFix" */;
+			buildConfigurationList = 50F100000000000000000009 /* Build configuration list for PBXNativeTarget "PSPGPS" */;
 			buildPhases = (
 				50F100000000000000000007 /* Sources */,
 				50F10000000000000000000F /* Frameworks */,
@@ -63,11 +63,11 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				50F100000000000000000005 /* PocketFix */,
+				50F100000000000000000005 /* PSPGPS */,
 			);
-			name = PocketFix;
-			productName = PocketFix;
-			productReference = 50F100000000000000000006 /* PocketFix.app */;
+			name = PSPGPS;
+			productName = PSPGPS;
+			productReference = 50F100000000000000000006 /* PSPGPS.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -79,7 +79,7 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = 50F100000000000000000008 /* Build configuration list for PBXProject "PocketFix" */;
+			buildConfigurationList = 50F100000000000000000008 /* Build configuration list for PBXProject "PSPGPS" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -92,7 +92,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				50F100000000000000000004 /* PocketFix */,
+				50F100000000000000000004 /* PSPGPS */,
 			);
 		};
 /* End PBXProject section */
@@ -152,7 +152,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Pocket Fix";
+				INFOPLIST_KEY_CFBundleDisplayName = "PSP GPS";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -175,7 +175,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Pocket Fix";
+				INFOPLIST_KEY_CFBundleDisplayName = "PSP GPS";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -193,7 +193,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		50F100000000000000000008 /* Build configuration list for PBXProject "PocketFix" */ = {
+		50F100000000000000000008 /* Build configuration list for PBXProject "PSPGPS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				50F10000000000000000000A /* Debug */,
@@ -202,7 +202,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		50F100000000000000000009 /* Build configuration list for PBXNativeTarget "PocketFix" */ = {
+		50F100000000000000000009 /* Build configuration list for PBXNativeTarget "PSPGPS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				50F10000000000000000000C /* Debug */,

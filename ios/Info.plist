@@ -2,6 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>UIBackgroundModes</key><array><string>location</string></array>
-<key>NSLocationWhenInUseUsageDescription</key><string>Pocket Fix sends your position to the PSP connected to your hotspot.</string>
-<key>NSLocalNetworkUsageDescription</key><string>Pocket Fix answers the PSP connected to your hotspot.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>PSP GPS shows your position on the map and sends it to the PSP connected to your hotspot.</string>
+<key>NSLocalNetworkUsageDescription</key><string>PSP GPS answers the PSP connected to your hotspot.</string>
 </dict></plist>

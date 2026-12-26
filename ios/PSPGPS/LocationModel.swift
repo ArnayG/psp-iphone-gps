@@ -6,6 +6,10 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
     @Published private(set) var server = LocationServer.State.stopped
     @Published private(set) var clients = 0
     @Published private(set) var location: CLLocation?
+    /// False while showing a position from just before sharing started.
+    @Published private(set) var live = false
+    @Published private(set) var sending = false
+    @Published private(set) var hotspot = WiFiAddress.hotspotRunning()
     @Published private(set) var permission = CLAuthorizationStatus.notDetermined
     @Published private(set) var precise = true
     @Published private(set) var wifi = WiFiAddress.current()
@@ -19,6 +23,8 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
 
     private let manager = CLLocationManager()
     private let link = LocationServer()
+    private var lastSent = Date.distantPast
+    private var timer: Timer?
 
     override init() {
         super.init()
@@ -28,6 +34,7 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
         manager.pausesLocationUpdatesAutomatically = false
         link.onState = { [weak self] in self?.server = $0 }
         link.onClients = { [weak self] in self?.clients = $0 }
+        link.onSent = { [weak self] in self?.lastSent = Date(); self?.setSending(true) }
         link.setSameWiFi(sameWiFi)
     }
 
@@ -42,8 +49,11 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
         UserDefaults.standard.set(false, forKey: "sharing")
         manager.stopUpdatingLocation()
         link.stop(); link.update(nil)
-        location = nil
+        location = nil; live = false; setSending(false)
+        timer?.invalidate(); timer = nil
     }
+
+    var denied: Bool { permission == .denied || permission == .restricted }
 
     private var allowed: Bool {
         #if os(iOS)
@@ -62,14 +72,30 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
         manager.allowsBackgroundLocationUpdates = true
         manager.showsBackgroundLocationIndicator = true
         #endif
-        manager.startUpdatingLocation()
         link.start()
+        // The GPS can take several seconds. Offer a recent position meanwhile.
+        if location == nil, let last = manager.location { use(last) }
+        manager.startUpdatingLocation()
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
     }
 
-    func refreshWiFi() { let now = WiFiAddress.current(); if now != wifi { wifi = now } }
+    private func setSending(_ on: Bool) { if sending != on { sending = on } }
+
+    private func tick() {
+        // GPSemu asks about five times a second while a game uses the GPS.
+        setSending(Date().timeIntervalSince(lastSent) < 3 && clients > 0)
+        refreshWiFi()
+    }
+
+    func refreshWiFi() {
+        let running = WiFiAddress.hotspotRunning()
+        if running != hotspot { hotspot = running; if running { link.wake() } }
+        let now = WiFiAddress.current(); if now != wifi { wifi = now }
+    }
 
     /// iOS can close a listener while the app is suspended.
-    func resume() { refreshWiFi(); if sharing, server != .ready { begin() } }
+    func resume() { refreshWiFi(); if sharing { begin(); link.wake() } }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         permission = manager.authorizationStatus
@@ -80,12 +106,18 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard sharing, let fix = locations.last, fix.horizontalAccuracy >= 0 else { return }
-        location = fix
-        refreshWiFi()
+        if let fix = locations.last { use(fix) }
+    }
+
+    private func use(_ fix: CLLocation) {
+        guard sharing, fix.horizontalAccuracy >= 0 else { return }
+        let freshness = GPSPacket.freshness(age: -fix.timestamp.timeIntervalSinceNow)
+        guard freshness != .stale, freshness == .live || !live else { return }
+        location = fix; live = freshness == .live
         link.update(GPSPacket(latitude: fix.coordinate.latitude, longitude: fix.coordinate.longitude,
                               altitude: fix.verticalAccuracy > 0 ? fix.altitude : 0, accuracy: fix.horizontalAccuracy,
-                              speed: fix.speed, course: fix.course))
+                              speed: fix.speed, course: fix.course,
+                              measured: live ? nil : fix.timestamp))
     }
 
     // A temporary failure, such as a tunnel, keeps the last known position.

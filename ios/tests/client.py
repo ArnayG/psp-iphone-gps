@@ -14,6 +14,11 @@ def read(s):
         assert part, 'closed early'
         data += part
     return data
+if 'busy' in sys.argv:
+    # Hold the port while the server starts, as a closing app can.
+    b = socket.socket(); b.bind(('0.0.0.0', 52380)); b.listen(); print('holding', flush=True)
+    time.sleep(1.5); b.close(); t = time.time(); s = connect(); s.settimeout(5); read(s)
+    print('PASS recovers when the port was busy, %.1f s after it was free' % (time.time() - t)); raise SystemExit
 s = connect()
 if 'strict' in sys.argv:
     try:
@@ -37,3 +42,9 @@ assert len(stamps) > 1; print('PASS 12 packets decode and the clock advances')
 s.sendall(b'\n' * 20); read(s); s.close()
 s = connect(); s.settimeout(2); read(s); print('PASS a new connection gets a position without asking')
 s.sendall(b'\n'); read(s); print('PASS burst and reconnect')
+def ms(times): return 'median %.2f ms, worst %.2f ms' % (sorted(times)[len(times)//2]*1e3, max(times)*1e3)
+first, asked = [], []
+for _ in range(20):
+    t = time.time(); n = socket.create_connection((HOST, 52380), 2); n.settimeout(2); read(n); first.append(time.time() - t)
+    t = time.time(); n.sendall(b'\n'); read(n); asked.append(time.time() - t); n.close()
+print('TIME connect to first position:', ms(first)); print('TIME request to position:', ms(asked))
